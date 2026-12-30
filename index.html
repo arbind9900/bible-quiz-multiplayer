@@ -1,51 +1,272 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bible Quiz Multiplayer</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>Bible Arena — Live Multiplayer Quiz</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#090914;--panel:#17172b;--panel2:#24234a;--ink:#fff;--muted:#b8b8d4;--blue:#7c8cff;--purple:#7545ff;--line:#ffffff22;--good:#36d69a;--bad:#ff647c}
+:root{--bg:#090914;--panel:#17172b;--ink:#fff;--muted:#b8b8d4;--good:#36d69a;--bad:#ff647c;--line:#ffffff22}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,system-ui,Arial,sans-serif;background:radial-gradient(circle at 15% 10%,#3d268f 0,transparent 35%),radial-gradient(circle at 90% 85%,#123d83 0,transparent 34%),var(--bg)}
-button,input{font:inherit}button{border:0;border-radius:13px;padding:13px 18px;background:linear-gradient(110deg,#8b70ff,#526dff);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 8px 24px #604cff44;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.1)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:#ffffff12;border:1px solid var(--line);box-shadow:none}.danger{background:#a52f53}.wrap{width:min(100% - 28px,980px);margin:0 auto;padding:26px 0 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{font-weight:950;letter-spacing:.4px;font-size:20px}.brand span{color:#a99aff}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}.screen{display:none;animation:rise .45s ease both}.screen.active{display:block}@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}@keyframes float{50%{transform:translateY(-8px)}}@keyframes pulse{50%{box-shadow:0 0 32px #8a6cff99}}@keyframes pop{0%{transform:scale(.5);opacity:0}80%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
-.card{background:linear-gradient(145deg,#211e49ee,#141426f5);border:1px solid #ffffff20;border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 70px #0007}.center{text-align:center}.eyebrow{color:#aaa0ff;text-transform:uppercase;font-size:11px;font-weight:900;letter-spacing:2px}.hero{font-size:clamp(30px,6vw,54px);line-height:1.04;margin:12px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:7px;text-align:left;margin:12px 0}.field label{font-size:13px;color:#c9c5ed;font-weight:700}.field input{width:100%;background:#0c0c1b;border:1px solid #ffffff26;border-radius:12px;padding:13px;color:#fff;outline:none}.field input:focus{border-color:#9b8aff;box-shadow:0 0 0 3px #8c70ff22}.muted{color:var(--muted)}.small{font-size:12px}.roomcode{font-size:clamp(30px,7vw,48px);letter-spacing:8px;font-weight:950}.qr{display:inline-flex;background:white;padding:10px;border-radius:14px;margin:12px}.players{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px;margin:26px auto;max-width:760px}.player{width:108px;height:108px;border:1px solid #ffffff35;border-radius:50%;background:radial-gradient(circle at 30% 20%,#6c63c8,#29234f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;animation:pop .5s ease both;box-shadow:0 0 18px #705bff30}.player .emoji{font-size:34px;animation:float 2.3s ease-in-out infinite}.player b{font-size:12px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.timer{font-size:clamp(48px,10vw,82px);font-weight:1000;line-height:1;margin:18px auto;color:#fff;text-shadow:0 0 25px #927bff;animation:pulse 1s infinite}.progress{height:9px;background:#ffffff1c;border-radius:99px;overflow:hidden;margin:14px auto;max-width:520px}.progress>div{height:100%;background:linear-gradient(90deg,#9b7cff,#55a4ff);width:100%;transition:width .2s linear}.question{font-size:clamp(22px,4vw,34px);font-weight:900;line-height:1.3;margin:18px 0}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}.option{min-height:70px;background:#ffffff10;border:1px solid #ffffff25;box-shadow:none;text-align:left;display:flex;gap:12px;align-items:center}.option .letter{width:32px;height:32px;border-radius:10px;background:#ffffff1c;display:grid;place-items:center;flex:none}.option.selected{outline:2px solid #a997ff;background:#6b54d455}.option.correct{background:#159b6a55;border-color:#42e4ae}.option.wrong{background:#a52f5355;border-color:#ff7188}.statrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.stat{background:#ffffff10;border:1px solid var(--line);padding:10px 14px;border-radius:12px}.leader{max-width:760px;margin:0 auto;background:linear-gradient(155deg,#282078,#19104d 48%,#a3b5ff 48%,#829df5);border:1px solid #ffffff44;border-radius:24px;overflow:hidden;box-shadow:0 22px 60px #0008}.leaderhead{padding:24px 16px 30px;background:linear-gradient(145deg,#30227d,#1c1053);text-align:center;border-radius:0 0 50% 50%/0 0 12% 12%}.leaderhead h2{margin:0 0 18px;letter-spacing:2px}.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;max-width:570px;margin:auto}.pod{display:flex;align-items:center;flex-direction:column;min-width:0}.avatar{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#c4caff,#5556a9);border:3px solid #fff;box-shadow:0 0 0 4px #ffffff20}.pod.first .avatar{width:88px;height:88px;border:4px solid #ffd75c;box-shadow:0 0 0 5px #ffd75c33}.crown{font-size:30px;animation:float 1.5s infinite}.podname{font-weight:900;margin-top:8px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.podscore{font-weight:900;font-size:22px}.rank{font-size:13px;color:#e2ddff;font-weight:900}.ranklist{padding:18px;background:linear-gradient(#aebcff,#819cf4);color:#1b1b55}.ranktitle,.rankitem{display:grid;grid-template-columns:55px 1fr 110px;align-items:center;gap:10px;padding:11px 12px}.ranktitle{background:#312078;color:#fff;font-weight:900}.rankitem{border-bottom:1px solid #ffffff75;font-weight:850}.rankitem:nth-child(odd){background:#ffffff18}.rankname{display:flex;align-items:center;gap:9px;min-width:0}.rankname span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rankemoji{font-size:27px}.rankscore{text-align:right;font-size:clamp(16px,3vw,24px)}.notice{padding:12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff0b;color:var(--muted);margin:12px 0}.answerline{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}.answerline b{overflow-wrap:anywhere}.hidden{display:none!important}.error{color:#ff9aaa;min-height:20px}.foot{text-align:center;color:#827fa7;font-size:11px;margin-top:20px}@media(max-width:560px){.grid,.options{grid-template-columns:1fr}.player{width:88px;height:88px}.player .emoji{font-size:29px}.ranktitle,.rankitem{grid-template-columns:36px 1fr 85px;padding:9px 7px}.podscore{font-size:18px}.avatar{width:55px;height:55px}.pod.first .avatar{width:72px;height:72px}}
-</style></head>
-<body><div class="wrap"><header class="top"><div class="brand">✝ <span>BIBLE</span> QUIZ</div><div class="pill" id="connection">Connecting to Firebase…</div></header>
+button,input,select{font:inherit}button{border:0;border-radius:13px;padding:13px 18px;background:linear-gradient(110deg,#8b70ff,#526dff);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 8px 24px #604cff44;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.1)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:#ffffff12;border:1px solid var(--line);box-shadow:none}.wrap{width:min(100% - 28px,980px);margin:auto;padding:26px 0 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{font-weight:950;letter-spacing:.4px;font-size:20px}.brand span{color:#a99aff}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}.screen{display:none;animation:rise .45s ease both}.screen.active{display:block}@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}@keyframes float{50%{transform:translateY(-8px)}}@keyframes pulse{50%{box-shadow:0 0 32px #8a6cff99}}@keyframes pop{0%{transform:scale(.5);opacity:0}80%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}@keyframes flame{0%,100%{transform:translateY(0) scale(1);opacity:.85}50%{transform:translateY(-5px) scale(1.12);opacity:1}}@keyframes candleRise{from{height:8px;opacity:.2}to{opacity:1}}@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes stickerDrift{0%{transform:translate3d(0,25px,0) rotate(-12deg) scale(.8);opacity:0}12%{opacity:.18}50%{transform:translate3d(12px,-12px,0) rotate(10deg) scale(1.08);opacity:.25}88%{opacity:.16}100%{transform:translate3d(-8px,-55px,0) rotate(-8deg) scale(.9);opacity:0}}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 4px #9a83ff)}50%{filter:drop-shadow(0 0 18px #b6a5ff)}}
+@keyframes bounceIn{0%{opacity:0;transform:translateY(25px) scale(.75)}70%{opacity:1;transform:translateY(-5px) scale(1.06)}100%{transform:translateY(0) scale(1)}}
+.sticker-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sticker{position:absolute;font-size:clamp(25px,5vw,48px);opacity:0;animation:stickerDrift var(--duration,8s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+.wrap{position:relative;z-index:1}
+.card,.leader,.candle-column,.player{backdrop-filter:blur(8px)}
+.screen.active .card{animation:bounceIn .5s ease both}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.option:active{transform:scale(.98)}
+.player{transition:transform .25s,box-shadow .25s}
+.player:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 0 26px #9b82ff88}
+.candle-column{animation:bounceIn .6s ease both}
+.pod{filter:drop-shadow(0 8px 16px #0005)}
+.saved-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;margin:9px 0;border:1px solid #ffffff24;border-radius:13px;background:#ffffff0b;text-align:left}
+.saved-row .saved-title{min-width:0;overflow-wrap:anywhere;font-weight:800}
+.saved-row .saved-actions{display:flex;gap:7px;flex-wrap:wrap}
+.saved-row button{padding:9px 11px;font-size:12px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+.card{background:linear-gradient(145deg,#211e49ee,#141426f5);border:1px solid #ffffff20;border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 70px #0007}.center{text-align:center}.eyebrow{color:#aaa0ff;text-transform:uppercase;font-size:11px;font-weight:900;letter-spacing:2px}.hero{font-size:clamp(30px,6vw,54px);line-height:1.04;margin:12px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:7px;text-align:left;margin:12px 0}.field label{font-size:13px;color:#c9c5ed;font-weight:700}.field input,.field select{width:100%;background:#0c0c1b;border:1px solid #ffffff26;border-radius:12px;padding:13px;color:#fff;outline:none}.field input:focus,.field select:focus{border-color:#9b8aff;box-shadow:0 0 0 3px #8c70ff22}.muted{color:var(--muted)}.small{font-size:12px}.roomcode{font-size:clamp(30px,7vw,48px);letter-spacing:8px;font-weight:950}.qr{display:inline-flex;background:white;padding:10px;border-radius:14px;margin:12px}.players{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px;margin:26px auto;max-width:760px}.player{width:108px;height:108px;border:1px solid #ffffff35;border-radius:50%;background:radial-gradient(circle at 30% 20%,#6c63c8,#29234f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;animation:pop .5s ease both;box-shadow:0 0 18px #705bff30}.player .emoji{font-size:34px;animation:float 2.3s ease-in-out infinite}.player b{font-size:12px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.timer{font-size:clamp(48px,10vw,82px);font-weight:1000;line-height:1;margin:18px auto;color:#fff;text-shadow:0 0 25px #927bff;animation:pulse 1s infinite}.progress{height:9px;background:#ffffff1c;border-radius:99px;overflow:hidden;margin:14px auto;max-width:520px}.progress>div{height:100%;background:linear-gradient(90deg,#9b7cff,#55a4ff);width:100%;transition:width .2s linear}.question{font-size:clamp(22px,4vw,34px);font-weight:900;line-height:1.3;margin:18px 0}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}.option{min-height:70px;background:#ffffff10;border:1px solid #ffffff25;box-shadow:none;text-align:left;display:flex;gap:12px;align-items:center}.option .letter{width:32px;height:32px;border-radius:10px;background:#ffffff1c;display:grid;place-items:center;flex:none}.option.selected{outline:2px solid #a997ff;background:#6b54d455}.statrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.stat{background:#ffffff10;border:1px solid var(--line);padding:10px 14px;border-radius:12px}.notice{padding:12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff0b;color:var(--muted);margin:12px 0}.answerline{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}.answerline b{overflow-wrap:anywhere}.hidden{display:none!important}.error{color:#ff9aaa;min-height:20px}.foot{text-align:center;color:#aaa;font-size:11px;margin-top:20px}.hostbadge{display:inline-block;padding:6px 10px;border:1px solid #ffffff35;border-radius:99px;color:#d8d2ff;font-size:12px;margin:5px}
+.candleboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;margin:25px auto 10px;max-width:720px}.candle-column{min-width:0;background:#ffffff09;border:1px solid #ffffff20;border-radius:18px;padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;justify-content:end;min-height:245px}.candle-count{font-size:22px;font-weight:950;margin-bottom:8px}.candle-stage{height:145px;width:100%;display:flex;align-items:end;justify-content:center;position:relative}.candle{width:min(48px,55%);height:var(--height);min-height:10px;position:relative;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#aeb4c2,#fff 28%,#f4f5f7 68%,#b9c0cd);box-shadow:inset -5px 0 8px #72798755,0 0 18px #fff3;animation:candleRise .65s ease both}.candle:before{content:"";position:absolute;top:-9px;left:50%;width:3px;height:11px;background:#d8d8d8;transform:translateX(-50%);border-radius:3px}.candle:after{content:"";position:absolute;top:-25px;left:50%;width:12px;height:18px;transform:translateX(-50%);border-radius:70% 30% 65% 35%;background:radial-gradient(circle at 45% 65%,#fff 0 12%,#fff3b0 30%,#ffb84d 65%,transparent 70%);filter:drop-shadow(0 0 7px #ffc66a);animation:flame 1.4s ease-in-out infinite}.candle-label{font-weight:900;margin-top:12px}.candle-voters{font-size:11px;color:#c7c5df;margin-top:6px;line-height:1.45;overflow-wrap:anywhere}.candle-note{color:#c8c6df;font-size:12px;margin-top:15px}
+.leader{max-width:760px;margin:0 auto;background:linear-gradient(155deg,#282078,#19104d 48%,#a3b5ff 48%,#829df5);border:1px solid #ffffff44;border-radius:24px;overflow:hidden;box-shadow:0 22px 60px #0008}.leaderhead{padding:24px 16px 30px;background:linear-gradient(145deg,#30227d,#1c1053);text-align:center;border-radius:0 0 50% 50%/0 0 12% 12%}.leaderhead h2{margin:0 0 18px;letter-spacing:2px}.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;max-width:570px;margin:auto}.pod{display:flex;align-items:center;flex-direction:column;min-width:0;animation:pop .55s ease both}.avatar{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#c4caff,#5556a9);border:3px solid #fff;box-shadow:0 0 0 4px #ffffff20}.pod.first .avatar{width:88px;height:88px;border:4px solid #ffd75c;box-shadow:0 0 0 5px #ffd75c33}.crown{font-size:30px;animation:float 1.5s infinite}.podname{font-weight:900;margin-top:8px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.podscore{font-weight:900;font-size:22px}.rank{font-size:13px;color:#e2ddff;font-weight:900}.ranklist{padding:18px;background:linear-gradient(#aebcff,#819cf4);color:#1b1b55}.ranktitle,.rankitem{display:grid;grid-template-columns:55px 1fr 110px;align-items:center;gap:10px;padding:11px 12px}.ranktitle{background:#312078;color:#fff;font-weight:900}.rankitem{border-bottom:1px solid #ffffff75;font-weight:850}.rankitem:nth-child(odd){background:#ffffff18}.rankname{display:flex;align-items:center;gap:9px;min-width:0}.rankname span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rankemoji{font-size:27px}.rankscore{text-align:right;font-size:clamp(16px,3vw,24px)}
+@media(max-width:560px){.grid,.options{grid-template-columns:1fr}.player{width:88px;height:88px}.player .emoji{font-size:29px}.candleboard{gap:6px}.candle-column{padding:9px 4px;min-height:220px}.candle-stage{height:125px}.candle{width:35px}.ranktitle,.rankitem{grid-template-columns:36px 1fr 85px;padding:9px 7px}.podscore{font-size:18px}.avatar{width:55px;height:55px}.pod.first .avatar{width:72px;height:72px}}
+</style>
+</head>
+<body>
+<div class="sticker-layer" aria-hidden="true">
+ <span class="sticker" style="left:5%;top:18%;--delay:0s;--duration:9s">✝️</span>
+ <span class="sticker" style="left:82%;top:13%;--delay:1.5s;--duration:11s">📖</span>
+ <span class="sticker" style="left:15%;top:72%;--delay:3s;--duration:10s">✨</span>
+ <span class="sticker" style="left:88%;top:68%;--delay:2s;--duration:12s">🕊️</span>
+ <span class="sticker" style="left:48%;top:84%;--delay:4s;--duration:9s">⭐</span>
+ <span class="sticker" style="left:68%;top:38%;--delay:2.8s;--duration:13s">🙏</span>
+</div>
+<div class="wrap">
+<header class="top"><div class="brand">✝ <span>BIBLE</span> ARENA</div><div class="pill" id="connection">Connecting to Firebase…</div></header>
 <section id="home" class="screen active"><div class="card center"><div class="eyebrow">Live multiplayer experience</div><h1 class="hero">Test your Bible<br><span style="color:#a99aff">Knowledge.</span></h1><p class="sub">Create a room, invite players and play together in real time.</p><div class="actions"><button id="goHost">HOST A GAME</button><button class="secondary" id="goJoin">JOIN A GAME</button></div></div></section>
-<section id="hostSetup" class="screen"><div class="card"><div class="eyebrow">Host control</div><h2>Create your quiz</h2><p class="sub">Add one or more questions. Select the correct answer for each one.</p><div id="questionForms"></div><div class="actions"><button class="secondary" id="addQuestion">＋ Add Question</button><button id="createRoom">Create Room & QR</button></div><div class="error" id="setupError"></div></div></section>
-<section id="join" class="screen"><div class="card" style="max-width:520px;margin:auto"><div class="eyebrow">Player entrance</div><h2>Join the room</h2><div class="field"><label>Your name</label><input id="joinName" maxlength="18" placeholder="Enter your name"></div><div class="field"><label>6-digit room code</label><input id="joinCode" maxlength="6" inputmode="numeric" placeholder="123456"></div><button id="joinRoom" style="width:100%">JOIN ROOM</button><div class="error" id="joinError"></div><p class="small muted">Scan the host's QR code to open this page, then enter the room code and your name.</p></div></section>
-<section id="lobby" class="screen"><div class="card center"><div class="eyebrow">Waiting room</div><h2>Room Code</h2><div class="roomcode" id="displayCode">------</div><div class="qr" id="qr"></div><p class="muted">Share this code or QR with your players.</p><div class="statrow"><div class="stat">Players <b id="playerCount">0</b></div><div class="stat" id="lobbyRole">Waiting…</div></div><h2 style="margin-top:28px">Players Circle</h2><div class="players" id="playerCircle"></div><div class="notice" id="lobbyHint">Waiting for players to join…</div><button id="startGame" class="hidden">START QUIZ</button></div></section>
+<section id="hostSetup" class="screen"><div class="card"><div class="eyebrow">Host control</div><h2>Create your quiz</h2><p class="sub">Host controls the game and does not participate as a player. Add questions and choose each correct answer.</p><div class="field"><label>Quiz name (for saving)</label><input id="quizTitle" maxlength="60" placeholder="Example: Gospel of John — Quiz 1"></div><div id="questionForms"></div><div class="actions">
+<button class="secondary" id="addQuestion">＋ Add Question</button>
+<button class="secondary" id="saveQuiz">💾 SAVE QUIZ</button>
+<button id="createRoom">Create Room & QR</button>
+</div>
+<div class="notice">
+ <b>📚 My Saved Quizzes</b>
+ <p class="small muted">Save your questions today and load them another day.</p>
+ <div id="savedQuizList"><span class="small muted">Loading saved quizzes…</span></div>
+</div>
+<div class="error" id="setupError"></div></div></section>
+<section id="join" class="screen"><div class="card" style="max-width:520px;margin:auto"><div class="eyebrow">Player entrance</div><h2>Join the room</h2><div class="field"><label>Your name</label><input id="joinName" maxlength="18" placeholder="Enter your name"></div><div class="field"><label>6-digit room code</label><input id="joinCode" maxlength="6" inputmode="numeric" placeholder="123456"></div><button id="joinRoom" style="width:100%">JOIN ROOM</button><div class="error" id="joinError"></div><p class="small muted">Scan the host's QR code to open this page, then enter your name and join.</p></div></section>
+<section id="lobby" class="screen"><div class="card center"><div class="eyebrow">Waiting room</div><h2>Room Code</h2><div class="roomcode" id="displayCode">------</div><div class="qr" id="qr"></div><p class="muted">Share this code or QR with your players.</p><div class="statrow"><div class="stat">Players <b id="playerCount">0</b></div><div class="stat" id="lobbyRole">Waiting…</div></div><div id="hostLabel" class="hostbadge hidden">👑 Host is controlling the game</div><h2 style="margin-top:28px">Players Circle</h2><div class="players" id="playerCircle"></div><div class="notice" id="lobbyHint">Waiting for players to join…</div><button id="startGame" class="hidden" disabled>START QUIZ</button></div></section>
 <section id="intro" class="screen"><div class="card center"><div class="eyebrow">Get ready</div><h2>Read the question</h2><div class="question" id="introQuestion"></div><div class="timer" id="introTimer">5</div><p class="sub">Options will appear when the countdown ends.</p></div></section>
 <section id="play" class="screen"><div class="card center"><div class="statrow"><div class="stat" id="questionNumber">Question 1</div><div class="stat">Time left: <b id="timeLeft">20</b>s</div></div><div class="progress"><div id="timeBar"></div></div><div class="question" id="playQuestion"></div><div class="options" id="answerOptions"></div><div class="notice" id="answerHint">Choose one answer before time runs out.</div></div></section>
-<section id="waiting" class="screen"><div class="card center"><div class="eyebrow">Answer submitted</div><div class="timer" style="font-size:64px">⌛</div><h2>Answer locked!</h2><p class="sub">Waiting for the other players and the host…</p><div class="players" id="waitingPlayers"></div></div></section>
-<section id="results" class="screen"><div class="card"><div class="eyebrow">Host answer review</div><h2>Question Results</h2><div class="question" id="resultQuestion"></div><div id="resultOptions"></div><h3>Player Answers</h3><div id="answerReview"></div><div class="actions"><button id="showLeaderboard">SHOW LEADERBOARD</button></div></div></section>
-<section id="leaderboard" class="screen"><div class="center" style="margin-bottom:15px"><div class="eyebrow">Game standings</div><h1 class="hero" style="font-size:36px">LEADERBOARD</h1></div><div class="leader"><div class="leaderhead"><div class="podium" id="podium"></div></div><div class="ranklist"><div class="ranktitle"><span>RANK</span><span>NAME</span><span style="text-align:right">SCORE</span></div><div id="rankRows"></div></div></div><div class="actions"><button id="nextQuestion">NEXT QUESTION</button><button class="secondary" id="backHome">BACK HOME</button></div><p class="foot">Bible Quiz Multiplayer · Live scores</p></section>
+<section id="hostQuestion" class="screen"><div class="card center"><div class="eyebrow">Host control panel</div><h2>Question is live</h2><div class="question" id="hostQuestionText"></div><div class="statrow"><div class="stat">Answered <b id="hostAnswered">0</b></div><div class="stat">Players <b id="hostTotal">0</b></div><div class="stat">Time <b id="hostTime">20</b>s</div></div><div class="progress"><div id="hostTimeBar"></div></div><p class="sub">You are the host. Players are answering on their own devices.</p><button id="hostEndQuestion" class="secondary">END QUESTION</button></div></section>
+<section id="waiting" class="screen"><div class="card center"><div class="eyebrow">Answer submitted</div><div class="timer" style="font-size:64px">⌛</div><h2>Answer locked!</h2><p class="sub">Waiting for the other players and host to reveal the result…</p><div class="players" id="waitingPlayers"></div></div></section>
+<section id="results" class="screen"><div class="card"><div class="eyebrow">Question review</div><h2>Question Results</h2><div class="question" id="resultQuestion"></div><div id="resultOptions"></div><h3>Player Answers</h3><div id="answerReview"></div><div class="actions"><button id="showCandle">SHOW CANDLE BOARD</button></div><p class="small muted center" id="resultHint"></p></div></section>
+<section id="candle" class="screen"><div class="card center"><div class="eyebrow">Live answer distribution</div><h1 class="hero" style="font-size:34px">CANDLE BOARD</h1><p class="sub" id="candleQuestion"></p><div class="candleboard" id="candleBoard"></div><p class="candle-note">White candles show how many players selected each option.</p><div class="actions"><button id="showLeaderboard">SHOW LEADERBOARD</button></div></div></section>
+<section id="leaderboard" class="screen"><div class="center" style="margin-bottom:15px"><div class="eyebrow">Game standings</div><h1 class="hero" style="font-size:36px">LEADERBOARD</h1></div><div class="leader"><div class="leaderhead"><h2>🏆 TOP PLAYERS</h2><div class="podium" id="podium"></div></div><div class="ranklist"><div class="ranktitle"><span>RANK</span><span>NAME</span><span style="text-align:right">SCORE</span></div><div id="rankRows"></div></div></div><div class="actions"><button id="nextQuestion">NEXT QUESTION</button><button class="secondary" id="backHome">BACK HOME</button></div><p class="foot">Bible Arena · Live scores</p></section>
+<section id="finished" class="screen"><div class="card center"><div class="eyebrow">Quiz completed</div><div class="timer">🏆</div><h1 class="hero">Game Finished!</h1><p class="sub">Final leaderboard</p><div id="finalRanks"></div><button id="finishHome" class="secondary">BACK HOME</button></div></section>
 </div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getDatabase,ref,set,get,update,onValue,runTransaction,off} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
 const firebaseConfig={apiKey:'AIzaSyAwvUJjJ8dvEqWJbIWIT2aaTHTV4HQYZlQ',authDomain:'bible-quiz-multiplayer-d86f8.firebaseapp.com',databaseURL:'https://bible-quiz-multiplayer-d86f8-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'bible-quiz-multiplayer-d86f8',storageBucket:'bible-quiz-multiplayer-d86f8.firebasestorage.app',messagingSenderId:'674194636063',appId:'1:674194636063:web:54c5b7ce81c5aaa0b5842a'};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);let uid=null,roomCode=null,isHost=false,roomData=null,roomListener=null,timerHandle=null,shownStage='',questionIndex=0,localQuestions=[];const emojis=['🦁','🦊','🐼','🐯','🐸','🐵','🐨','🦄','🐧','🐙','🦋','🐬','🐢','🐻','🐱','🦉','🐝','🐺','🐳','🦖'];
-const $=id=>document.getElementById(id);function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');shownStage=id;clearInterval(timerHandle)}function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function randomEmoji(){return emojis[Math.floor(Math.random()*emojis.length)]}function err(id,msg){$(id).textContent=msg}
-try{const cred=await signInAnonymously(auth);uid=cred.user.uid;$('connection').textContent='Firebase connected';}catch(e){$('connection').textContent='Firebase connection failed';alert('Firebase sign-in failed: '+e.message)}
-function addQuestionForm(){const n=$('questionForms').children.length+1;const box=document.createElement('div');box.className='notice';box.innerHTML=`<b>Question ${n}</b><div class="field"><label>Question</label><input class="qtext" maxlength="240" placeholder="Write your Bible question"></div><div class="grid">${[0,1,2,3].map(i=>`<div class="field"><label>Option ${i+1}</label><input class="qopt" maxlength="100" placeholder="Option ${i+1}"></div>`).join('')}</div><div class="field"><label>Correct answer</label><select class="qcorrect" style="padding:12px;border-radius:10px;background:#101020;color:white;border:1px solid #ffffff33"><option value="0">Option 1</option><option value="1">Option 2</option><option value="2">Option 3</option><option value="3">Option 4</option></select></div>`;$('questionForms').appendChild(box)}addQuestionForm();
-$('goHost').onclick=()=>show('hostSetup');$('goJoin').onclick=()=>show('join');$('addQuestion').onclick=()=>{if($('questionForms').children.length>=30)return alert('Maximum 30 questions.');addQuestionForm()};
-$('createRoom').onclick=async()=>{if(!uid)return;const forms=[...$('questionForms').children];localQuestions=[];for(const f of forms){const question=f.querySelector('.qtext').value.trim(),options=[...f.querySelectorAll('.qopt')].map(x=>x.value.trim()),correct=Number(f.querySelector('.qcorrect').value);if(!question||options.some(x=>!x)){err('setupError','Har question aur chaaron options fill karo.');return}localQuestions.push({question,options,correct})}err('setupError','');isHost=true;let code;for(let i=0;i<8;i++){code=String(Math.floor(100000+Math.random()*900000));const snap=await get(ref(db,'rooms/'+code));if(!snap.exists())break;code=null}if(!code){err('setupError','Room code nahi bana. Dobara try karo.');return}roomCode=code;const players={[uid]:{name:'Host',emoji:'👑',score:0,host:true}};await set(ref(db,'rooms/'+code),{host:uid,stage:'lobby',createdAt:Date.now(),questionIndex:0,questions:localQuestions,players,answers:{}});enterRoom();};
-$('joinRoom').onclick=async()=>{if(!uid)return;const code=$('joinCode').value.trim(),name=$('joinName').value.trim();if(!/^\d{6}$/.test(code)){err('joinError','6-digit room code enter karo.');return}if(!name){err('joinError','Apna name likho.');return}const snap=await get(ref(db,'rooms/'+code));if(!snap.exists()){err('joinError','Room nahi mila. Code check karo.');return}const r=snap.val();if(r.stage!=='lobby'){err('joinError','Quiz already start ho chuka hai.');return}roomCode=code;isHost=false;const emoji=randomEmoji();await set(ref(db,`rooms/${code}/players/${uid}`),{name,emoji,score:0,host:false});enterRoom()};
-function enterRoom(){if(roomListener)off(ref(db,'rooms/'+roomCode),'value',roomListener);roomListener=snap=>{if(!snap.exists()){alert('Room close ho gaya.');show('home');return}roomData=snap.val();renderRoom()};onValue(ref(db,'rooms/'+roomCode),roomListener)}
-function renderRoom(){const r=roomData,players=Object.entries(r.players||{}).map(([id,p])=>({...p,id}));if(r.stage==='lobby'){show('lobby');$('displayCode').textContent=roomCode;$('playerCount').textContent=players.length;$('lobbyRole').textContent=isHost?'You are host':'You are player';$('lobbyHint').textContent=isHost?'Players join karne ke baad Start Quiz dabao.':'Host ke quiz start karne ka wait karo.';$('startGame').classList.toggle('hidden',!isHost);$('playerCircle').innerHTML=players.map(p=>`<div class="player"><div class="emoji">${safe(p.emoji)}</div><b>${safe(p.name)}</b></div>`).join('');if(isHost){$('qr').innerHTML='';if(window.QRCode)new QRCode($('qr'),{text:location.href.split('?')[0]+'?room='+roomCode,width:150,height:150});}else $('qr').innerHTML='<span style="color:#333;padding:16px">Room joined</span>';return}
-if(r.stage==='intro'){const q=r.questions[r.questionIndex];$('introQuestion').textContent=q?.question||'';show('intro');startCountdown(5,'introTimer',()=>{if(isHost)update(ref(db,'rooms/'+roomCode),{stage:'question',stageStartedAt:Date.now()})});return}
-if(r.stage==='question'){const q=r.questions[r.questionIndex];if(!q)return;questionIndex=r.questionIndex;const myAnswer=(r.answers||{})[questionIndex]?.[uid];const answeredCount=Object.keys(r.answers?.[questionIndex]||{}).length;if(isHost&&answeredCount>=players.length){finishAnswers();return}if(myAnswer!==undefined){show('waiting');$('waitingPlayers').innerHTML=players.map(p=>`<div class="player"><div class="emoji">${safe(p.emoji)}</div><b>${safe(p.name)}</b><span class="small">${(r.answers?.[questionIndex]?.[p.id]!==undefined)?'Answered':'Thinking…'}</span></div>`).join('');return}show('play');$('questionNumber').textContent=`Question ${questionIndex+1} / ${r.questions.length}`;$('playQuestion').textContent=q.question;$('answerOptions').innerHTML=q.options.map((o,i)=>`<button class="option" data-i="${i}"><span class="letter">${'ABCD'[i]}</span>${safe(o)}</button>`).join('');document.querySelectorAll('.option').forEach(b=>b.onclick=()=>submitAnswer(Number(b.dataset.i)));runQuestionTimer(r);return}
-if(r.stage==='results'){if(isHost){renderResults();show('results')}else{show('waiting');$('waitingPlayers').innerHTML=players.map(p=>`<div class="player"><div class="emoji">${safe(p.emoji)}</div><b>${safe(p.name)}</b></div>`).join('')}return}
-if(r.stage==='leaderboard'){renderLeaderboard();show('leaderboard');$('nextQuestion').classList.toggle('hidden',!isHost);return}if(r.stage==='finished'){renderLeaderboard();show('leaderboard');$('nextQuestion').classList.add('hidden');}}
-function startCountdown(seconds,id,done){clearInterval(timerHandle);let n=seconds;$(id).textContent=n;timerHandle=setInterval(()=>{n--;$(id).textContent=n;if(n<=0){clearInterval(timerHandle);done()}},1000)}function runQuestionTimer(r){clearInterval(timerHandle);const start=r.stageStartedAt||Date.now();const tick=()=>{const remain=Math.max(0,20-Math.floor((Date.now()-start)/1000));$('timeLeft').textContent=remain;$('timeBar').style.width=(remain/20*100)+'%';if(remain<=0){clearInterval(timerHandle);if(isHost)finishAnswers()}};tick();timerHandle=setInterval(tick,250)}
-async function submitAnswer(i){const r=roomData;if(!r||r.stage!=='question')return;const elapsed=Math.min(20,Math.floor((Date.now()-(r.stageStartedAt||Date.now()))/1000));const q=r.questions[r.questionIndex];const correct=i===q.correct;const points=correct?1000+(20-elapsed)*50:0;const answerRef=ref(db,`rooms/${roomCode}/answers/${r.questionIndex}/${uid}`);const tx=await runTransaction(answerRef,current=>current===null?{choice:i,correct,points,at:Date.now()}:current);if(tx.committed){const scoreRef=ref(db,`rooms/${roomCode}/players/${uid}/score`);if(correct)await runTransaction(scoreRef,v=>(Number(v)||0)+points);show('waiting')}}
-async function finishAnswers(){const snap=await get(ref(db,'rooms/'+roomCode));if(!snap.exists())return;const r=snap.val();if(r.stage!=='question')return;await update(ref(db,'rooms/'+roomCode),{stage:'results'})}
-$('startGame').onclick=async()=>{if(!isHost)return;await update(ref(db,'rooms/'+roomCode),{stage:'intro',questionIndex:0,stageStartedAt:Date.now(),answers:{}})};
-function renderResults(){const r=roomData,q=r.questions[r.questionIndex],players=Object.entries(r.players||{}).map(([id,p])=>({...p,id}));$('resultQuestion').textContent=q.question;$('resultOptions').innerHTML=q.options.map((o,i)=>`<div class="answerline"><b>${'ABCD'[i]}. ${safe(o)}</b>${i===q.correct?'<strong style="color:#52e9b0">✓ Correct</strong>':''}</div>`).join('');$('answerReview').innerHTML=players.map(p=>{const a=r.answers?.[r.questionIndex]?.[p.id];return `<div class="answerline"><span>${safe(p.emoji)} ${safe(p.name)}</span><b>${a?'Option '+('ABCD'[a.choice])+(a.correct?' ✓':' ✕'):'No answer'} · ${a?.points||0} pts</b></div>`}).join('')}
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+let uid=null,roomCode=null,isHost=false,roomData=null,roomListener=null,timerHandle=null,activeStage='',localQuestions=[];
+const emojis=['🦁','🦊','🐼','🐯','🐸','🐵','🐨','🦄','🐧','🐙','🦋','🐬','🐢','🐻','🐱','🦉','🐝','🐺','🐳','🦖'];
+const $=id=>document.getElementById(id);
+function show(id){if(activeStage===id)return;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');activeStage=id;clearInterval(timerHandle)}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function randomEmoji(){return emojis[Math.floor(Math.random()*emojis.length)]}
+function err(id,msg){$(id).textContent=msg}
+function playerList(r=roomData){return Object.entries(r?.players||{}).map(([id,p])=>({...p,id})).filter(p=>!p.host)}
+function currentQuestion(r=roomData){return r?.questions?.[r.questionIndex]}
+try{const cred=await signInAnonymously(auth);uid=cred.user.uid;$('connection').textContent='Firebase connected'}catch(e){$('connection').textContent='Firebase connection failed';alert('Firebase sign-in failed: '+e.message)}
+function addQuestionForm(){const n=$('questionForms').children.length+1;const box=document.createElement('div');box.className='notice';box.innerHTML=`<b>Question ${n}</b><div class="field"><label>Question</label><input class="qtext" maxlength="240" placeholder="Write your Bible question"></div><div class="grid">${[0,1,2,3].map(i=>`<div class="field"><label>Option ${i+1}</label><input class="qopt" maxlength="100" placeholder="Option ${i+1}"></div>`).join('')}</div><div class="field"><label>Correct answer</label><select class="qcorrect"><option value="0">Option 1</option><option value="1">Option 2</option><option value="2">Option 3</option><option value="3">Option 4</option></select></div>`;$('questionForms').appendChild(box)}
+addQuestionForm();
+$('goHost').onclick=()=>show('hostSetup');$('goJoin').onclick=()=>show('join');
+$('addQuestion').onclick=()=>{if($('questionForms').children.length>=30)return alert('Maximum 30 questions.');addQuestionForm()};
+$('createRoom').onclick=async()=>{
+ if(!uid)return alert('Firebase connect hone ka wait karo.');
+ const forms=[...$('questionForms').children];localQuestions=[];
+ for(const f of forms){const question=f.querySelector('.qtext').value.trim(),options=[...f.querySelectorAll('.qopt')].map(x=>x.value.trim()),correct=Number(f.querySelector('.qcorrect').value);if(!question||options.some(x=>!x)){err('setupError','Har question aur chaaron options fill karo.');return}localQuestions.push({question,options,correct})}
+ err('setupError','');isHost=true;let code=null;
+ for(let i=0;i<12;i++){const candidate=String(Math.floor(100000+Math.random()*900000));const snap=await get(ref(db,'rooms/'+candidate));if(!snap.exists()){code=candidate;break}}
+ if(!code){err('setupError','Room code nahi bana. Dobara try karo.');return}
+ roomCode=code;
+ try{await set(ref(db,'rooms/'+code),{host:uid,hostName:'Host',stage:'lobby',createdAt:Date.now(),questionIndex:0,questions:localQuestions,players:{},answers:{}});enterRoom()}
+ catch(e){err('setupError','Room create nahi hua: '+e.message)}
+};
+$('joinRoom').onclick=async()=>{
+ if(!uid)return alert('Firebase connect hone ka wait karo.');
+ const code=$('joinCode').value.trim(),name=$('joinName').value.trim();
+ if(!/^\d{6}$/.test(code)){err('joinError','6-digit room code enter karo.');return}
+ if(!name){err('joinError','Apna name likho.');return}
+ try{const snap=await get(ref(db,'rooms/'+code));if(!snap.exists()){err('joinError','Room nahi mila. Code check karo.');return}
+ const r=snap.val();if(r.stage!=='lobby'){err('joinError','Quiz already start ho chuka hai.');return}
+ if(r.players?.[uid]){err('joinError','Is device se aap pehle se joined ho.');return}
+ roomCode=code;isHost=false;await set(ref(db,`rooms/${code}/players/${uid}`),{name,emoji:randomEmoji(),score:0,joinedAt:Date.now(),host:false});enterRoom()
+ }catch(e){err('joinError','Join nahi hua: '+e.message)}
+};
+function enterRoom(){if(roomListener&&roomCode)off(ref(db,'rooms/'+roomCode),'value',roomListener);roomListener=snap=>{if(!snap.exists()){alert('Room close ho gaya.');show('home');return}roomData=snap.val();renderRoom()};onValue(ref(db,'rooms/'+roomCode),roomListener)}
+function renderRoom(){
+ const r=roomData,players=playerList(r),q=currentQuestion(r);
+ if(r.stage==='lobby'){
+  show('lobby');$('displayCode').textContent=roomCode;$('playerCount').textContent=players.length;$('lobbyRole').textContent=isHost?'You are host':'You are player';$('hostLabel').classList.toggle('hidden',!isHost);
+  $('lobbyHint').textContent=isHost?'Players join karne ke baad Start Quiz dabao. Host quiz mein participate nahi karega.':'Host ke quiz start karne ka wait karo.';
+  $('startGame').classList.toggle('hidden',!isHost);$('startGame').disabled=players.length===0;
+  $('playerCircle').innerHTML=players.map(p=>`<div class="player"><div class="emoji">${safe(p.emoji)}</div><b>${safe(p.name)}</b></div>`).join('')||'<p class="muted">Waiting for players to join…</p>';
+  if(isHost){$('qr').innerHTML='';if(window.QRCode)new QRCode($('qr'),{text:location.href.split('?')[0]+'?room='+roomCode,width:150,height:150})}else $('qr').innerHTML='<span style="color:#333;padding:16px">Room joined</span>';return
+ }
+ if(r.stage==='intro'){
+  if(!q)return;show('intro');$('introQuestion').textContent=q.question;
+  const start=Number(r.stageStartedAt)||Date.now();const tick=()=>{const left=Math.max(0,5-Math.floor((Date.now()-start)/1000));$('introTimer').textContent=left;if(left===0&&isHost)update(ref(db,'rooms/'+roomCode),{stage:'question',stageStartedAt:Date.now()}).catch(console.error)};
+  clearInterval(timerHandle);tick();timerHandle=setInterval(tick,200);return
+ }
+ if(r.stage==='question'){
+  if(!q)return;const answers=r.answers?.[r.questionIndex]||{},answered=Object.keys(answers).length,total=players.length;
+  if(isHost){show('hostQuestion');$('hostQuestionText').textContent=q.question;$('hostAnswered').textContent=answered;$('hostTotal').textContent=total;runHostTimer(r);if(total>0&&answered>=total)finishAnswers();return}
+  const myAnswer=answers[uid];if(myAnswer!==undefined){show('waiting');renderWaitingPlayers(players,answers);runPlayerTimer(r);return}
+  show('play');$('questionNumber').textContent=`Question ${r.questionIndex+1} / ${r.questions.length}`;$('playQuestion').textContent=q.question;$('answerOptions').innerHTML=q.options.map((o,i)=>`<button class="option" data-i="${i}"><span class="letter">${'ABCD'[i]}</span>${safe(o)}</button>`).join('');document.querySelectorAll('#answerOptions .option').forEach(b=>b.onclick=()=>submitAnswer(Number(b.dataset.i)));runPlayerTimer(r);return
+ }
+ if(r.stage==='results'){
+  show('results');renderResults();$('showCandle').classList.toggle('hidden',!isHost);$('resultHint').textContent=isHost?'Review the answers, then reveal the candle board.':'Host is reviewing the answers.';return
+ }
+ if(r.stage==='candle'){show('candle');renderCandleBoard();$('showLeaderboard').classList.toggle('hidden',!isHost);return}
+ if(r.stage==='leaderboard'){show('leaderboard');renderLeaderboard();$('nextQuestion').classList.toggle('hidden',!isHost);$('backHome').classList.toggle('hidden',!isHost);return}
+ if(r.stage==='finished'){show('finished');renderFinalRanks();return}
+}
+function renderWaitingPlayers(players,answers){$('waitingPlayers').innerHTML=players.map(p=>`<div class="player"><div class="emoji">${safe(p.emoji)}</div><b>${safe(p.name)}</b><span class="small">${answers[p.id]!==undefined?'Answered':'Thinking…'}</span></div>`).join('')}
+function runPlayerTimer(r){clearInterval(timerHandle);const start=Number(r.stageStartedAt)||Date.now();const tick=()=>{const remain=Math.max(0,20-Math.floor((Date.now()-start)/1000));if($('play').classList.contains('active')){$('timeLeft').textContent=remain;$('timeBar').style.width=(remain/20*100)+'%'}if(remain<=0)clearInterval(timerHandle)};tick();timerHandle=setInterval(tick,200)}
+function runHostTimer(r){clearInterval(timerHandle);const start=Number(r.stageStartedAt)||Date.now();const tick=()=>{const remain=Math.max(0,20-Math.floor((Date.now()-start)/1000));$('hostTime').textContent=remain;$('hostTimeBar').style.width=(remain/20*100)+'%';if(remain<=0){clearInterval(timerHandle);finishAnswers()}};tick();timerHandle=setInterval(tick,200)}
+async function submitAnswer(choice){
+ const q=currentQuestion();if(!roomData||roomData.stage!=='question'||isHost||!q)return;
+ const elapsed=Math.min(20,Math.max(0,Math.floor((Date.now()-(Number(roomData.stageStartedAt)||Date.now()))/1000)));
+ const points=choice===q.correct?1000+(20-elapsed)*50:0;
+ const roomRef=ref(db,'rooms/'+roomCode);
+ try{
+  const tx=await runTransaction(roomRef,current=>{
+   if(!current||current.stage!=='question'||!current.players?.[uid])return;
+   current.answers=current.answers||{};const key=String(current.questionIndex);current.answers[key]=current.answers[key]||{};
+   if(current.answers[key][uid]!==undefined)return;
+   current.answers[key][uid]={choice,correct:choice===current.questions[current.questionIndex].correct,points,at:Date.now()};
+   if(points>0)current.players[uid].score=(Number(current.players[uid].score)||0)+points;
+   return current
+  });
+  if(tx.committed){show('waiting');renderWaitingPlayers(playerList(),roomData.answers?.[roomData.questionIndex]||{})}
+ }catch(e){alert('Answer save nahi hua: '+e.message)}
+}
+async function finishAnswers(){
+ if(!isHost||!roomCode)return;
+ try{const roomRef=ref(db,'rooms/'+roomCode);await runTransaction(roomRef,current=>{
+  if(!current||current.stage!=='question')return;
+  const players=Object.keys(current.players||{}).filter(id=>!current.players[id].host);
+  const answers=current.answers?.[current.questionIndex]||{};
+  const allAnswered=players.length>0&&players.every(id=>answers[id]!==undefined);
+  const timedOut=Date.now()-(Number(current.stageStartedAt)||Date.now())>=20000;
+  if(!allAnswered&&!timedOut)return;
+  current.stage='results';current.resultsAt=Date.now();return current
+ })}catch(e){console.error('Could not finish question',e)}
+}
+$('startGame').onclick=async()=>{if(!isHost||playerList().length===0)return;await update(ref(db,'rooms/'+roomCode),{stage:'intro',questionIndex:0,stageStartedAt:Date.now(),answers:{}})};
+$('hostEndQuestion').onclick=()=>{if(isHost)finishAnswers()};
+function renderResults(){
+ const r=roomData,q=currentQuestion(r),players=playerList(r),answers=r.answers?.[r.questionIndex]||{};if(!q)return;
+ $('resultQuestion').textContent=q.question;
+ $('resultOptions').innerHTML=q.options.map((o,i)=>`<div class="answerline"><b>${'ABCD'[i]}. ${safe(o)}</b>${i===q.correct?'<strong style="color:#52e9b0">✓ Correct</strong>':''}</div>`).join('');
+ $('answerReview').innerHTML=players.map(p=>{const a=answers[p.id];return `<div class="answerline"><span>${safe(p.emoji)} ${safe(p.name)}</span><b>${a?'Option '+('ABCD'[a.choice])+(a.correct?' ✓':' ✕'):'No answer'} · ${a?.points||0} pts</b></div>`}).join('')||'<p class="muted">No players in this room.</p>'
+}
+$('showCandle').onclick=async()=>{if(isHost)await update(ref(db,'rooms/'+roomCode),{stage:'candle'})};
+function renderCandleBoard(){
+ const r=roomData,q=currentQuestion(r),players=playerList(r),answers=r.answers?.[r.questionIndex]||{};if(!q)return;
+ $('candleQuestion').textContent=q.question;
+ const counts=[0,0,0,0],names=[[],[],[],[]];
+ players.forEach(p=>{const a=answers[p.id];if(a&&Number.isInteger(a.choice)&&a.choice>=0&&a.choice<4){counts[a.choice]++;names[a.choice].push(`${p.emoji} ${p.name}`)}});
+ const max=Math.max(1,...counts);
+ $('candleBoard').innerHTML=q.options.map((o,i)=>{const h=Math.max(12,Math.round(counts[i]/max*125));return `<div class="candle-column"><div class="candle-count">${counts[i]} vote${counts[i]===1?'':'s'}</div><div class="candle-stage"><div class="candle" style="--height:${h}px"></div></div><div class="candle-label">${'ABCD'[i]}. ${safe(o)}</div><div class="candle-voters">${names[i].length?names[i].map(safe).join('<br>'):'No votes'}</div></div>`}).join('')
+}
 $('showLeaderboard').onclick=async()=>{if(isHost)await update(ref(db,'rooms/'+roomCode),{stage:'leaderboard'})};
-function renderLeaderboard(){const players=Object.entries(roomData.players||{}).map(([id,p])=>({...p,id})).sort((a,b)=>(b.score||0)-(a.score||0));const top=players.slice(0,3);const order=[top[1],top[0],top[2]];const places=[2,1,3];$('podium').innerHTML=order.map((p,i)=>p?`<div class="pod ${places[i]===1?'first':''}">${places[i]===1?'<div class="crown">👑</div>':''}<div class="rank">${places[i]}${places[i]===1?'st':places[i]===2?'nd':'rd'}</div><div class="avatar">${safe(p.emoji)}</div><div class="podname">${safe(p.name)}</div><div class="podscore">${p.score||0}</div></div>`:'<div></div>').join('');$('rankRows').innerHTML=players.slice(3).map((p,i)=>`<div class="rankitem"><b>${i+4}</b><div class="rankname"><span class="rankemoji">${safe(p.emoji)}</span><span>${safe(p.name)}</span></div><div class="rankscore">${p.score||0}</div></div>`).join('')||'<div style="padding:12px">No more players</div>';const hasNext=roomData.questionIndex+1<roomData.questions.length;$('nextQuestion').textContent=hasNext?'NEXT QUESTION':'FINISH GAME';$('nextQuestion').classList.toggle('hidden',!isHost)}
-$('nextQuestion').onclick=async()=>{if(!isHost)return;const next=roomData.questionIndex+1;if(next>=roomData.questions.length){await update(ref(db,'rooms/'+roomCode),{stage:'finished'});return}await update(ref(db,'rooms/'+roomCode),{stage:'intro',questionIndex:next,stageStartedAt:Date.now()})};$('backHome').onclick=()=>{if(roomListener)off(ref(db,'rooms/'+roomCode),'value',roomListener);roomCode=null;roomData=null;show('home')};
+function sortedPlayers(){return playerList().sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||String(a.name).localeCompare(String(b.name)))}
+function renderLeaderboard(){
+ const players=sortedPlayers(),top=players.slice(0,3),order=[top[1],top[0],top[2]],places=[2,1,3];
+ $('podium').innerHTML=order.map((p,i)=>p?`<div class="pod ${places[i]===1?'first':''}">${places[i]===1?'<div class="crown">👑</div>':''}<div class="rank">${places[i]}${places[i]===1?'st':places[i]===2?'nd':'rd'}</div><div class="avatar">${safe(p.emoji)}</div><div class="podname">${safe(p.name)}</div><div class="podscore">${Number(p.score)||0}</div></div>`:'<div></div>').join('');
+ $('rankRows').innerHTML=players.slice(3).map((p,i)=>`<div class="rankitem"><b>${i+4}</b><div class="rankname"><span class="rankemoji">${safe(p.emoji)}</span><span>${safe(p.name)}</span></div><div class="rankscore">${Number(p.score)||0}</div></div>`).join('')||'<div style="padding:12px">No additional players</div>';
+ const hasNext=roomData.questionIndex+1<roomData.questions.length;$('nextQuestion').textContent=hasNext?'NEXT QUESTION':'FINISH GAME'
+}
+function renderFinalRanks(){const players=sortedPlayers();$('finalRanks').innerHTML=players.map((p,i)=>`<div class="answerline"><b>${i+1}. ${safe(p.emoji)} ${safe(p.name)}</b><strong>${Number(p.score)||0} pts</strong></div>`).join('')}
+$('nextQuestion').onclick=async()=>{
+ if(!isHost)return;const next=Number(roomData.questionIndex)+1;
+ if(next>=roomData.questions.length){await update(ref(db,'rooms/'+roomCode),{stage:'finished'});return}
+ await update(ref(db,'rooms/'+roomCode),{stage:'intro',questionIndex:next,stageStartedAt:Date.now()})
+};
+function leaveRoom(){if(roomListener&&roomCode)off(ref(db,'rooms/'+roomCode),'value',roomListener);roomListener=null;roomCode=null;roomData=null;isHost=false;show('home')}
+$('backHome').onclick=leaveRoom;$('finishHome').onclick=leaveRoom;
+
+// Saved quiz library: stored privately under the signed-in anonymous Firebase UID.
+function collectQuestionForms(){
+ const forms=[...$('questionForms').children],items=[];
+ for(const f of forms){
+  const question=f.querySelector('.qtext').value.trim();
+  const options=[...f.querySelectorAll('.qopt')].map(x=>x.value.trim());
+  const correct=Number(f.querySelector('.qcorrect').value);
+  if(!question||options.some(x=>!x))return {error:'Har question aur chaaron options fill karo.'};
+  items.push({question,options,correct});
+ }
+ if(!items.length)return {error:'Kam se kam ek question add karo.'};
+ return {items};
+}
+function renderSavedQuizList(items){
+ const host=$('savedQuizList');if(!host)return;
+ if(!items.length){host.innerHTML='<p class="small muted">Abhi koi saved quiz nahi hai.</p>';return}
+ host.innerHTML=items.map(item=>`<div class="saved-row"><div class="saved-title">📘 ${safe(item.title||'Untitled Quiz')}<div class="small muted">${Number(item.count)||0} questions</div></div><div class="saved-actions"><button class="secondary" data-load-quiz="${safe(item.id)}">LOAD</button><button class="danger" data-delete-quiz="${safe(item.id)}">DELETE</button></div></div>`).join('');
+ host.querySelectorAll('[data-load-quiz]').forEach(btn=>btn.onclick=()=>loadSavedQuiz(btn.dataset.loadQuiz));
+ host.querySelectorAll('[data-delete-quiz]').forEach(btn=>btn.onclick=()=>deleteSavedQuiz(btn.dataset.deleteQuiz));
+}
+async function refreshSavedQuizzes(){
+ if(!uid){$('savedQuizList').innerHTML='<span class="small muted">Firebase sign-in pending…</span>';return}
+ try{
+  const snap=await get(ref(db,`users/${uid}/savedQuizzes`));
+  const data=snap.val()||{};
+  const items=Object.entries(data).map(([id,v])=>({id,title:v.title,count:Array.isArray(v.questions)?v.questions.length:0,questions:v.questions||[],createdAt:v.createdAt||0})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  renderSavedQuizList(items);
+ }catch(e){$('savedQuizList').innerHTML='<span class="small error">Saved quizzes load nahi hue. Firebase Rules check karo.</span>'}
+}
+async function saveCurrentQuiz(){
+ if(!uid)return alert('Firebase connection ka wait karo.');
+ const result=collectQuestionForms();if(result.error){err('setupError',result.error);return}
+ const title=$('quizTitle').value.trim()||`Bible Quiz ${new Date().toLocaleDateString()}`;
+ const id=`quiz_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+ try{
+  await set(ref(db,`users/${uid}/savedQuizzes/${id}`),{title,questions:result.items,createdAt:Date.now()});
+  err('setupError','');alert('Quiz save ho gaya! Ab ise kisi bhi din load kar sakte ho.');
+  await refreshSavedQuizzes();
+ }catch(e){alert('Quiz save nahi hua. Firebase Rules mein users/'+uid+'/savedQuizzes par authenticated user write permission chahiye. Details: '+e.message)}
+}
+async function loadSavedQuiz(id){
+ try{
+  const snap=await get(ref(db,`users/${uid}/savedQuizzes/${id}`));if(!snap.exists())return alert('Saved quiz nahi mila.');
+  const saved=snap.val();$('questionForms').innerHTML='';$('quizTitle').value=saved.title||'';
+  (saved.questions||[]).forEach(q=>{
+   addQuestionForm();const f=$('questionForms').lastElementChild;
+   f.querySelector('.qtext').value=q.question||'';
+   [...f.querySelectorAll('.qopt')].forEach((input,i)=>input.value=q.options?.[i]||'');
+   f.querySelector('.qcorrect').value=String(Number(q.correct)||0);
+  });
+  show('hostSetup');err('setupError','Saved quiz loaded. Check it and create a room.');
+ }catch(e){alert('Quiz load nahi hua: '+e.message)}
+}
+async function deleteSavedQuiz(id){
+ if(!confirm('Is saved quiz ko delete karna hai?'))return;
+ try{await set(ref(db,`users/${uid}/savedQuizzes/${id}`),null);await refreshSavedQuizzes()}
+ catch(e){alert('Delete nahi hua. Firebase Rules check karo: '+e.message)}
+}
+$('saveQuiz').onclick=saveCurrentQuiz;
+
+refreshSavedQuizzes();
 const urlRoom=new URLSearchParams(location.search).get('room');if(urlRoom){$('joinCode').value=urlRoom;show('join')}
-</script></body></html>
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bible Quiz Multiplayer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101010;
+      color: white;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: #1b1b1b;
+      border: 1px solid #383838;
+      border-radius: 18px;
+      padding: 25px;
+      text-align: center;
+    }
+    h1 { font-size: 25px; margin-top: 5px; }
+    p { color: #aaa; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    input {
+      background: #292929;
+      color: white;
+      border: 1px solid #555;
+    }
+    button {
+      background: white;
+      color: black;
+      border: 0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; }
+    #status { margin-top: 18px; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>✝ Bible Quiz</h1>
+    <p>Multiplayer Quiz Platform</p>
+
+    <button id="createBtn">Create Room</button>
+
+    <input id="roomCode" placeholder="Enter 6-digit Room Code"
+      maxlength="6" inputmode="numeric">
+
+    <input id="playerName" placeholder="Enter Your Name">
+
+    <button id="joinBtn">Join Room</button>
+
+    <div id="status">Connecting to server...</div>
+    <div id="players"></div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+    import {
+      getAuth, signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    import {
+      getDatabase, ref, set, get, onValue, update
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAwvUJjJ8dvEqWJbIWIT2aaTHTV4HQYZlQ",
+      authDomain: "bible-quiz-multiplayer-d86f8.firebaseapp.com",
+      databaseURL: "https://bible-quiz-multiplayer-d86f8-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bible-quiz-multiplayer-d86f8",
+      storageBucket: "bible-quiz-multiplayer-d86f8.firebasestorage.app",
+      messagingSenderId: "674194636063",
+      appId: "1:674194636063:web:54c5b7ce81c5aaa0b5842a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const statusBox = document.getElementById("status");
+    const playersBox = document.getElementById("players");
+    const roomInput = document.getElementById("roomCode");
+    const nameInput = document.getElementById("playerName");
+
+    let currentUser = null;
+    let currentRoom = null;
+
+    try {
+      const result = await signInAnonymously(auth);
+      currentUser = result.user;
+      statusBox.textContent = "Connected! You can create or join a room.";
+    } catch (error) {
+      statusBox.textContent = "Connection error: " + error.message;
+    }
+
+    function makeCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function showPlayers(roomCode) {
+      onValue(ref(db, `rooms/${roomCode}/players`), snapshot => {
+        const players = snapshot.val() || {};
+        playersBox.innerHTML = "<h3>Players in Room</h3>";
+        Object.values(players).forEach(player => {
+          const item = document.createElement("p");
+          item.textContent = "• " + player.name;
+          playersBox.appendChild(item);
+        });
+      });
+    }
+
+    document.getElementById("createBtn").onclick = async () => {
+      if (!currentUser) return alert("Please wait for connection.");
+      const name = nameInput.value.trim();
+      if (!name) return alert("Enter your name first.");
+
+      const code = makeCode();
+      currentRoom = code;
+
+      await set(ref(db, `rooms/${code}`), {
+        host: currentUser.uid,
+        status: "waiting",
+        players: {
+          [currentUser.uid]: {
+            name,
+            score: 0,
+            joinedAt: Date.now()
+          }
+        }
+      });
+
+      roomInput.value = code;
+      statusBox.textContent = "Room created! Code: " + code;
+      showPlayers(code);
+    };
+
+    document.getElementById("joinBtn").onclick = async () => {
+      if (!currentUser) return alert("Please wait for connection.");
+      const code = roomInput.value.trim();
+      const name = nameInput.value.trim();
+
+      if (!/^\d{6}$/.test(code)) return alert("Enter a valid 6-digit code.");
+      if (!name) return alert("Enter your name first.");
+
+      const roomRef = ref(db, `rooms/${code}`);
+      const snapshot = await get(roomRef);
+
+      if (!snapshot.exists()) return alert("Room not found.");
+
+      const room = snapshot.val();
+      if (room.status !== "waiting") return alert("This room has already started.");
+
+      await set(ref(db, `rooms/${code}/players/${currentUser.uid}`), {
+        name,
+        score: 0,
+        joinedAt: Date.now()
+      });
+
+      currentRoom = code;
+      statusBox.textContent = "Joined room: " + code;
+      showPlayers(code);
+    };
+  </script>
+</body>
+</html>

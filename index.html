@@ -13,17 +13,37 @@
 @keyframes cupIn{from{opacity:0;transform:scale(.15) rotate(-25deg)}to{opacity:1;transform:scale(1)}}
 @keyframes cupFloat{50%{transform:translateY(-9px)}}
 @keyframes winnerIn{from{opacity:0;transform:translateY(18px) scale(.8)}to{opacity:1;transform:none}}
+/* Player answer reveal: only shown after the host opens the candle round */
+.answer-result{margin:20px auto 12px;max-width:560px;padding:20px 12px;border-radius:22px;border:1px solid #ffffff30;animation:answerCardIn .55s cubic-bezier(.2,1.25,.4,1) both}
+.answer-result.correct{background:radial-gradient(circle at 50% 0,#176d4d99,#10271f)}
+.answer-result.wrong{background:radial-gradient(circle at 50% 0,#8f315999,#321521)}
+.answer-result.no-answer{background:radial-gradient(circle at 50% 0,#80632d99,#302416)}
+.answer-icon{font-size:clamp(76px,20vw,126px);line-height:1.1;font-weight:1000;animation:answerIconIn .8s cubic-bezier(.2,1.5,.4,1) both;filter:drop-shadow(0 0 18px #ffffff55)}
+.answer-result.correct .answer-icon{color:#86ffd0;text-shadow:0 0 24px #48ffc088}
+.answer-result.wrong .answer-icon{color:#ff9aae;text-shadow:0 0 24px #ff557988}
+.answer-result.no-answer .answer-icon{color:#ffe09b;text-shadow:0 0 24px #ffc45c88}
+.answer-result h1{font-size:clamp(30px,7vw,48px);margin:7px 0;animation:answerTextIn .6s .15s both}
+.answer-sub{font-size:17px;color:#eee8ff;animation:answerTextIn .6s .25s both}
+.answer-detail{padding:10px;border-radius:14px;background:#ffffff0b;animation:answerTextIn .6s .35s both}
+.answer-detail p{margin:8px 0;overflow-wrap:anywhere}
+.answer-detail h2{color:#ffe49a;font-size:clamp(23px,6vw,34px)}
+.answer-sticker{font-size:46px;display:inline-block;margin:8px;animation:answerSticker .9s ease-in-out infinite alternate}
+@keyframes answerCardIn{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes answerIconIn{0%{opacity:0;transform:scale(.15) rotate(-35deg)}70%{transform:scale(1.15) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes answerTextIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes answerSticker{to{transform:translateY(-11px) rotate(12deg) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.answer-result,.answer-icon,.answer-result h1,.answer-sub,.answer-detail,.answer-sticker{animation:none!important}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body><main><header>✝ BIBLE ARENA <small id="connection">Connecting…</small></header>
 <section id="home" class="active"><div class="card center"><div class="tag">FAITH • KNOWLEDGE • FELLOWSHIP</div><h1>Bible Arena</h1><div class="emoji sticker">📖</div><p>Live multiplayer Bible quiz</p><div class="actions"><button id="host">Host game</button><button id="join" class="secondary">Join game</button></div></div></section>
 <section id="setup"><div class="card"><h2>Create quiz</h2><label>Quiz title</label><input id="title" placeholder="Bible quiz"><div id="forms"></div><div class="actions"><button id="add">＋ Question</button><button id="save">Save quiz</button><button id="create">Create room</button></div><div class="panel"><b>Saved quizzes</b><div id="saved"></div></div><button class="secondary" id="setupBack">Home</button></div></section>
 <section id="joinPage"><div class="card"><h2>Join / rejoin game</h2><label>Your name</label><input id="name" maxlength="18"><label>Room code</label><input id="code" inputmode="numeric" maxlength="6"><p class="muted">Use the same browser and name to rejoin an ongoing game.</p><div class="actions"><button id="joinBtn">Join room</button><button id="joinBack" class="secondary">Home</button></div></div></section>
 <section id="lobby"><div class="card center"><div class="tag">ROOM CODE</div><div id="roomCode" class="code"></div><div id="qr"></div><p id="lobbyHint"></p><div id="battle" class="battle"></div><div id="players" class="players"></div><button id="start">Start quiz</button><button id="exitLobby" class="secondary">Leave</button></div></section>
-<section id="intro"><div class="cardcenter"><div class="tag">ROOM CODE</div><div id="roomCode" class="code"></div><div id="qr"></div><p id="lobbyHint"></p><div id="battle" class="battle"></div><div id="players" class="players"></div><button id="start">Start quiz</button><button id="exitLobby" class="secondary">Leave</button></div></section>
 <section id="intro"><div class="card center"><div class="tag">READ QUESTION</div><div id="introQ" class="question"></div><div id="introTime" class="timer"></div></div></section>
 <section id="play"><div class="card center"><div id="qnum" class="tag"></div><div id="time" class="timer"></div><div class="bar"><i id="bar"></i></div><div id="question" class="question"></div><div id="options" class="options"></div><p id="hint"></p><button id="end">End question</button></div></section>
 <section id="waiting"><div class="card center"><div class="emoji sticker">⌛</div><h2 id="waitText">Waiting for host…</h2><div id="waitPlayers" class="players"></div><button id="exitWait" class="secondary">Leave</button></div></section>
 <section id="results"><div class="card"><h2>Round results</h2><div id="resultQ" class="question"></div><div id="resultOptions"></div><div id="review"></div><div class="actions"><button id="candleBtn">Show candle board</button></div></div></section>
 <section id="candles"><div class="card center"><h2>Candle board</h2><p id="candleQ"></p><div id="feedback"></div><div id="board" class="board"></div><button id="leaderBtn">Leaderboard 🏆</button></div></section>
+<section id="answerReveal"><div class="card center"><div class="tag">ANSWER REVEALED</div><div id="answerResult" class="answer-result"><div id="answerIcon" class="answer-icon">✓</div><h1 id="answerTitle">Correct!</h1><p id="answerSub" class="answer-sub"></p></div><div class="answer-detail"><p id="answerChosen"></p><p id="answerCorrect"></p><h2 id="answerPoints"></h2></div><div class="answer-sticker" id="answerSticker">🎉</div><p class="muted">Waiting for the host to show the leaderboard…</p></div></section>
 <section id="leader"><div class="card"><h1 class="center">🏆 Leaderboard</h1><div id="podium" class="podium"></div><div id="ranks"></div><div class="actions"><button id="next">Next question</button><button id="homeBtn" class="secondary">Home</button></div></div></section>
 <section id="finished"><div class="card center"><h1>🏆 Game finished</h1><div id="winnerShow" class="winner-show hidden" role="status" aria-live="polite"></div><div id="finalRanks"></div><button id="finishHome">Home</button></div></section><p id="error" class="error" role="alert"></p></main>
 <script type="module">
@@ -33,8 +53,7 @@ import{getDatabase,ref,set,get,update,onValue,runTransaction,serverTimestamp}fro
 const firebaseConfig={apiKey:'AIzaSyAwvUJjJ8dvEqWJbIWIT2aaTHTV4HQYZlQ',authDomain:'bible-quiz-multiplayer-d86f8.firebaseapp.com',databaseURL:'https://bible-quiz-multiplayer-d86f8-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'bible-quiz-multiplayer-d86f8',storageBucket:'bible-quiz-multiplayer-d86f8.firebasestorage.app',messagingSenderId:'674194636063',appId:'1:674194636063:web:54c5b7ce81c5aaa0b5842a'};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
 const emojis=['🦁','🦊','🐼','🐯','🐸','🐵','🐨','🦄','🐧','🐙','🦋','🐬','🐢','🐻','🐱','🦉','🐲','🐳','🐰','🦅','🐺','🐝','🦖','🐹'];
-const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let uid=null,code=null,host=false,room=null,unsub=null,timer=null,offset=0,busy=false,submitting=false,lastBoard='',lastRanks=[],lastStage='';
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let uid=null,code=null,host=false,room=null,unsub=null,timer=null,offset=0,busy=false,submitting=false,lastBoard='',lastRanks=[],lastStage='';
 const now=()=>Date.now()+offset,rr=()=>ref(db,'rooms/'+code),err=e=>$('error').textContent=e?.message||String(e),clear=()=>$('error').textContent='';
 function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));clearInterval(timer);timer=null}
 function players(r=room){return Object.entries(r?.players||{}).map(([id,p])=>({...p,id})).filter(p=>!p.host)}
@@ -61,9 +80,26 @@ function render(){if(!room)return;const r=room,q=question(),ps=players(),a=answe
 if(stage==='lobby'){show('lobby');$('roomCode').textContent=code;$('lobbyHint').textContent=host?'Share code. Edit names below.':'Waiting for host…';$('players').innerHTML=playerHTML(ps,host);$('players').querySelectorAll('.edit').forEach(b=>b.onclick=async()=>{const p=ps.find(x=>x.id===b.dataset.id);const n=prompt('Correct player name:',p.name);if(n===null)return;const name=n.trim();if(!name||name.length>18){err('Name must be 1–18 characters.');return}try{await update(ref(db,`rooms/${code}/players/${p.id}`),{name})}catch(e){err(e)}});$('battle').innerHTML=ps.slice(0,8).map(p=>`<span class="fighter" title="${safe(p.name)}">${safe(p.emoji)}</span>`).join('')||'<span class="sticker emoji">📖</span>';$('start').classList.toggle('hidden',!host);$('start').disabled=!ps.length;$('qr').innerHTML='';if(host&&window.QRCode){$('qr').className='qr';new QRCode($('qr'),{text:location.href.split('?')[0]+'?room='+code,width:120,height:120})}else $('qr').className='';return}
 if(!q&&stage!=='finished')return;
 if(stage==='intro'){show('intro');$('introQ').textContent=q.question;clock(5,r.stageStartedAt,left=>{if(!left&&host)advanceIntro()});return}
-if(stage==='question'){if(!host&&a[uid]){show('waiting');$('waitText').textContent='Answer locked! Waiting for host…';$('waitPlayers').innerHTML=playerHTML(ps);return}show('play');$('qnum').textContent=`Question ${Number(r.questionIndex)+1}/${r.questions.length}`;$('question').textContent=q.question;$('end').classList.toggle('hidden',!host);$('hint').textContent=host?`Answered ${ps.filter(p=>a[p.id]).length}/${ps.length}`:'First answer is final.';$('options').innerHTML=host?'':q.options.map((o,i)=>`<button class="option" data-i="${i}">${'ABCD'[i]}. ${safe(o)}</button>`).join('');$('options').querySelectorAll('button').forEach(b=>b.onclick=()=>submit(Number(b.dataset.i)));clock(20,r.stageStartedAt,left=>{if(!left&&host)finish(false)});if(host&&ps.length&&ps.every(p=>a[p.id]))finish(false);return}if(stage==='results'){if(!host){show('waiting');$('waitText').textContent='Waiting for host to reveal…';$('waitPlayers').innerHTML='';return}show('results');$('resultQ').textContent=q.question;$('resultOptions').innerHTML=q.options.map((o,i)=>`<div class="line">${'ABCD'[i]}. ${safe(o)} ${i===q.correct?'<b class="good">✓</b>':''}</div>`).join('');$('review').innerHTML=ps.map(p=>`<div class="line">${safe(p.name)} <b>${a[p.id]?'ABCD'[a[p.id].choice]:'No answer'}</b></div>`).join('');return}
-if(stage==='candle'){show('candles');$('candleQ').textContent=q.question;const counts=[0,0,0,0],names=[[],[],[],[]];ps.forEach(p=>{const x=a[p.id];if(x&&Number.isInteger(x.choice)&&x.choice>=0&&x.choice<4){counts[x.choice]++;names[x.choice].push(p.name)}});$('board').innerHTML=q.options.map((o,i)=>`<div class="column"><b>${counts[i]} votes</b><div class="stage"><div class="candle" style="height:${counts[i]/Math.max(1,ps.length)*100}%"></div></div><b>${'ABCD'[i]}. ${safe(o)}</b><p>${names[i].map(safe).join(', ')}</p></div>`).join('');const x=a[uid];$('feedback').innerHTML=host?'':`<h2 class="${x?.correct?'good':'bad'}">${x?.correct?'✓ Correct!':x?'Incorrect':'No answer'}</h2><p>Correct: ${safe(q.options[q.correct])}</p>`;$('leaderBtn').classList.toggle('hidden',!host);return}
-if(stage==='leaderboard'){show('leader');drawRanks();$('next').classList.toggle('hidden',!host);$('homeBtn').classList.toggle('hidden',!host);$('next').textContent=Number(r.questionIndex)+1>=r.questions.length?'Finish game':'Next question';return}
+if(stage==='question'){if(!host&&a[uid]){show('waiting');$('waitText').textContent='Answer locked! Waiting for host…';$('waitPlayers').innerHTML=playerHTML(ps);return}show('play');$('qnum').textContent=`Question ${Number(r.questionIndex)+1}/${r.questions.length}`;$('question').textContent=q.question;$('end').classList.toggle('hidden',!host);$('hint').textContent=host?`Answered ${ps.filter(p=>a[p.id]).length}/${ps.length}`:'First answer is final.';$('options').innerHTML=host?'':q.options.map((o,i)=>`<button class="option" data-i="${i}">${'ABCD'[i]}. ${safe(o)}</button>`).join('');$('options').querySelectorAll('button').forEach(b=>b.onclick=()=>submit(Number(b.dataset.i)));clock(20,r.stageStartedAt,left=>{if(!left&&host)finish(false)});if(host&&ps.length&&ps.every(p=>a[p.id]))finish(false);return}
+if(stage==='results'){if(!host){show('waiting');$('waitText').textContent='Waiting for host to reveal…';$('waitPlayers').innerHTML='';return}show('results');$('resultQ').textContent=q.question;$('resultOptions').innerHTML=q.options.map((o,i)=>`<div class="line">${'ABCD'[i]}. ${safe(o)} ${i===q.correct?'<b class="good">✓</b>':''}</div>`).join('');$('review').innerHTML=ps.map(p=>`<div class="line">${safe(p.name)} <b>${a[p.id]?'ABCD'[a[p.id].choice]:'No answer'}</b></div>`).join('');return}
+if(stage==='candle'){
+if(!host){
+show('answerReveal');
+const x=a[uid],correct=!!x&&x.correct===true,noAnswer=!x;
+const result=$('answerResult');
+result.className='answer-result '+(correct?'correct':noAnswer?'no-answer':'wrong');
+$('answerIcon').textContent=correct?'✓':noAnswer?'⌛':'✕';
+$('answerTitle').textContent=correct?'Correct answer!':noAnswer?'No answer submitted':'Not quite!';
+$('answerSub').textContent=correct?'Great work! Your answer was correct.':noAnswer?'You did not submit an answer this round.':'Your answer was not correct. Keep trying!';
+$('answerChosen').textContent=x?`Your answer: ${'ABCD'[x.choice]}. ${q.options[x.choice]}`:'Your answer: No answer';
+$('answerCorrect').textContent=`Correct answer: ${'ABCD'[q.correct]}. ${q.options[q.correct]}`;
+$('answerPoints').textContent=`+${Number(x?.points)||0} points`;
+$('answerSticker').textContent=correct?'🏆✨':noAnswer?'⏳':'💪⭐';return;
+}
+show('candles');$('candleQ').textContent=q.question;const counts=[0,0,0,0],names=[[],[],[],[]];ps.forEach(p=>{const x=a[p.id];if(x&&Number.isInteger(x.choice)&&x.choice>=0&&x.choice<4){counts[x.choice]++;names[x.choice].push(p.name)}});$('board').innerHTML=q.options.map((o,i)=>`<div class="column"><b>${counts[i]} votes</b><div class="stage"><div class="candle" style="height:${counts[i]/Math.max(1,ps.length)*100}%"></div></div><b>${'ABCD'[i]}. ${safe(o)}</b><p>${names[i].map(safe).join(', ')}</p></div>`).join('');$('feedback').innerHTML='';$('leaderBtn').classList.remove('hidden');return}
+if(stage==='leaderboard'){
+if(!host){show('waiting');$('waitText').textContent='The host is viewing the leaderboard. Waiting for the next round…';$('waitPlayers').innerHTML='';return}
+show('leader');drawRanks();$('next').classList.toggle('hidden',!host);$('homeBtn').classList.toggle('hidden',!host);$('next').textContent=Number(r.questionIndex)+1>=r.questions.length?'Finish game':'Next question';return}
 if(stage==='finished'){
 if(!host){show('waiting');$('waitText').textContent='Game finished. Thank you for playing!';$('waitPlayers').innerHTML='';return}
 show('finished');const ps=ranked(),winner=ps[0],box=$('winnerShow');
